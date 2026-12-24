@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf3ff">
+<title>SmartNest | Smart Home Automation</title>
+<style>
+:root{
+ --navy:#17345c;--blue:#3478e5;--blue2:#69a7ff;--sky:#eaf3ff;--ink:#1c2d46;
+ --muted:#72839b;--white:#fff;--green:#16a879;--amber:#ffca55;--line:#e5edf7;
+ --shadow:0 18px 55px rgba(40,79,130,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 8% 4%,#d5e8ff 0,transparent 30%),radial-gradient(circle at 95% 18%,#d8f2ff 0,transparent 25%),linear-gradient(145deg,#f6faff,#eaf2fc)}
+button,input{font:inherit}
+.page{max-width:1160px;margin:auto;padding:28px 22px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:25px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;font-size:27px;color:white;
+ background:linear-gradient(145deg,#63a7ff,#2865cf);box-shadow:0 9px 22px #3478e544}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.8px;margin:0;color:var(--navy)}
+.tagline{margin:4px 0 0;color:var(--muted);font-size:13px}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.connection{display:flex;align-items:center;gap:9px;padding:11px 15px;border-radius:30px;background:#fff;box-shadow:0 5px 20px #254a7510;font-size:13px;font-weight:650;color:#60718a}
+.dot{height:9px;width:9px;border-radius:50%;background:#e5a43c;box-shadow:0 0 0 4px #fff4df}
+.dot.online{background:#17b47e;box-shadow:0 0 0 4px #e1f8ef}
+.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 7px 17px #3478e52e}
+.btn:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn.light{background:#edf4ff;color:#2d5f9f;box-shadow:none}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:21px}
+.card{background:rgba(255,255,255,.91);border:1px solid #ffffff;border-radius:24px;padding:23px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px}
+h2{font-size:19px;margin:0;color:var(--navy);letter-spacing:-.3px}
+.sub{font-size:13px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+.home-badge{font-size:11px;font-weight:800;letter-spacing:.7px;color:#3474c9;background:#edf5ff;padding:8px 11px;border-radius:20px;white-space:nowrap}
+.scene{position:relative;overflow:hidden;border-radius:20px;min-height:410px;display:grid;place-items:center;
+ background:linear-gradient(180deg,#c9e4ff 0%,#e9f5ff 64%,#d4e9d6 64%,#b9dbbd 100%)}
+.sun{position:absolute;right:11%;top:9%;width:64px;height:64px;border-radius:50%;background:#fff0b7;box-shadow:0 0 45px #ffe18c}
+.cloud{position:absolute;width:90px;height:24px;background:#ffffffa8;border-radius:30px;top:20%;left:12%;filter:blur(.3px)}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud:before{width:36px;height:36px;left:15px;top:-16px}.cloud:after{width:47px;height:43px;right:13px;top:-22px}
+.ground{position:absolute;bottom:0;height:36%;width:100%;background:linear-gradient(#c7e5c4,#a9d4ad)}
+.house-svg{position:relative;width:min(94%,650px);height:auto;z-index:2;overflow:visible;filter:drop-shadow(0 19px 14px #25466a30)}
+.house-window{fill:#9fc6e9;stroke:#f5fbff;stroke-width:7;transition:fill .4s,filter .4s}
+.house-window.on{fill:#ffe17a;filter:drop-shadow(0 0 12px #ffd34e) drop-shadow(0 0 27px #ffcf50)}
+.window-glow{opacity:0;transition:opacity .4s}.window-glow.on{opacity:.85}
+.lamp-rays{opacity:0;transition:opacity .4s}.lamp-rays.on{opacity:1}
+.house-caption{position:absolute;bottom:14px;left:17px;z-index:3;background:#ffffffc9;padding:8px 12px;border-radius:12px;font-size:12px;color:#426185;font-weight:700}
+.control-card{display:flex;flex-direction:column}
+.device{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;border-bottom:1px solid var(--line)}
+.device:last-of-type{border-bottom:0}
+.device-info{display:flex;align-items:center;gap:13px;min-width:0}
+.device-icon{width:48px;height:48px;flex:0 0 48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(145deg,#eef6ff,#dcecff);font-size:24px}
+.device-name{font-size:15px;font-weight:800;color:#294363}
+.device-desc{font-size:12px;color:var(--muted);margin-top:4px}
+.status-text{font-size:12px;font-weight:800;color:#8492a5;margin-top:6px}
+.status-text.on{color:var(--green)}
+.switch{position:relative;display:inline-block;width:58px;height:32px;flex:0 0 auto}
+.switch input{opacity:0;width:0;height:0}
+.track{position:absolute;inset:0;border-radius:30px;background:#cbd5e1;cursor:pointer;transition:.25s}
+.track:before{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px #17243a2a;transition:.25s}
+.switch input:checked+.track{background:linear-gradient(90deg,#1cbd8a,#54d4a7);box-shadow:0 0 13px #36c99a55}
+.switch input:checked+.track:before{transform:translateX(26px)}
+.switch input:focus-visible+.track{outline:3px solid #8dbbff;outline-offset:3px}
+.fan-visual{height:74px;display:grid;place-items:center;margin:4px 0 10px;background:linear-gradient(135deg,#f3f8ff,#e8f2ff);border-radius:16px}
+.fan-svg{width:64px;height:64px;color:#5593d9}
+.fan-svg.spinning{animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.quick-note{padding:13px 14px;background:#f2f7ff;border-radius:14px;color:#607792;font-size:12px;line-height:1.55;margin-top:14px}
+.clap-row{display:flex;gap:10px;margin-top:13px}
+.clap-chip{flex:1;background:#f7faff;border:1px solid #e7effa;border-radius:13px;padding:11px;text-align:center;font-size:12px;color:#58718f}
+.clap-chip b{display:block;color:#2f65a6;font-size:14px;margin-bottom:3px}
+.login{max-width:440px;margin:50px auto}
+.field{width:100%;padding:13px 14px;border:1px solid #dce6f2;border-radius:12px;margin:8px 0;background:#fbfdff;outline:none}
+.field:focus{border-color:#6ba5f3;box-shadow:0 0 0 3px #6ba5f322}
+#message{font-size:13px;color:#b54747;min-height:18px;margin-top:10px;line-height:1.4}
+.footer{text-align:center;color:#8392a6;font-size:11px;margin-top:22px;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:800px){.page{padding:18px 13px 30px}.layout{grid-template-columns:1fr}.scene{min-height:330px}.card{padding:19px}.topbar{align-items:flex-start;flex-direction:column}.top-right{width:100%;justify-content:space-between}}
+@media(max-width:420px){.scene{min-height:270px}.card-head{flex-direction:column}.home-badge{align-self:flex-start}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="topbar">
+ <div class="brand"><div class="logo">⌂</div><div><h1>SmartNest</h1><p class="tagline">Smart Home Automation · Control made simple</p></div></div>
+ <div class="top-right"><div class="connection"><span class="dot" id="connectionDot"></span><span id="connectionText">Not connected</span></div><button class="btn light" id="logoutBtn" hidden>Sign out</button></div>
+</header>
+
+<section class="card login" id="loginPanel">
+ <h2>Welcome to SmartNest</h2><p class="sub">Sign in to control your home appliances from anywhere.</p>
+ <input class="field" id="email" type="email" placeholder="Email address" autocomplete="username">
+ <input class="field" id="password" type="password" placeholder="Password" autocomplete="current-password">
+ <button class="btn" id="loginBtn" style="width:100%;margin-top:7px">Sign in</button><div id="message"></div>
+</section>
+
+<section id="dashboard" hidden>
+ <div class="layout">
+  <section class="card">
+   <div class="card-head"><div><h2>Your Smart Home</h2><p class="sub">A live visual view of your home lighting.</p></div><span class="home-badge">HOME DASHBOARD</span></div>
+   <div class="scene">
+    <div class="sun"></div><div class="cloud"></div><div class="ground"></div>
+    <svg class="house-svg" viewBox="0 0 660 430" role="img" aria-label="Illustrated modern two-storey smart home">
+     <defs>
+      <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#456b9b"/><stop offset="1" stop-color="#1e3d66"/></linearGradient>
+      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dce8f4"/></linearGradient>
+      <linearGradient id="sideGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c4d6e8"/><stop offset="1" stop-color="#91abc5"/></linearGradient>
+      <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b7858"/><stop offset="1" stop-color="#62452f"/></linearGradient>
+      <radialGradient id="lightGlow"><stop stop-color="#fff0a5" stop-opacity=".95"/><stop offset="1" stop-color="#ffd85e" stop-opacity="0"/></radialGradient>
+     </defs>
+     <!-- cast shadow and foundation -->
+     <ellipse cx="330" cy="386" rx="250" ry="24" fill="#56799a" opacity=".22"/>
+     <path d="M103 359h454v24H103z" fill="#7897b6"/><path d="M103 359h454v8H103z" fill="#a8bfd6"/>
+     <!-- house side wall for depth -->
+     <path d="M470 154 555 198v162h-85z" fill="url(#sideGrad)" stroke="#718ba7" stroke-width="3"/>
+     <!-- front wall -->
+     <path d="M112 174 470 174v185H112z" fill="url(#wallGrad)" stroke="#8fa8c2" stroke-width="3"/>
+     <!-- roof -->
+     <path d="M72 178 290 38 515 178 470 178 290 72 112 178z" fill="url(#roofGrad)" stroke="#1f3c61" stroke-width="4"/>
+     <path d="M290 38 515 178 555 198 330 58z" fill="#203f68" opacity=".72"/>
+     <path d="M88 178h435" stroke="#d9e7f5" stroke-width="8" stroke-linecap="round"/>
+     <!-- upper windows -->
+     <rect x="166" y="204" width="100" height="82" rx="4" class="house-window" id="win1"/>
+     <rect x="166" y="204" width="100" height="82" rx="4" fill="url(#lightGlow)" class="window-glow" id="glow1"/>
+     <path d="M216 204v82m-50-41h100" stroke="#f7fbff" stroke-width="6"/>
+     <rect x="344" y="204" width="100" height="82" rx="4" class="house-window" id="win2"/>
+     <rect x="344" y="204" width="100" height="82" rx="4" fill="url(#lightGlow)" class="window-glow" id="glow2"/>
+     <path d="M394 204v82m-50-41h100" stroke="#f7fbff" stroke-width="6"/>
+     <!-- lower windows -->
+     <rect x="143" y="300" width="76" height="54" rx="3" class="house-window" id="win3"/>
+     <path d="M181 300v54m-38-27h76" stroke="#f7fbff" stroke-width="5"/>
+     <rect x="449" y="300" width="76" height="54" rx="3" class="house-window" id="win4"/>
+     <path d="M487 300v54m-38-27h76" stroke="#f7fbff" stroke-width="5"/>
+     <!-- central door and porch -->
+     <path d="M273 359v-91q0-18 18-18h30q18 0 18 18v91z" fill="url(#doorGrad)" stroke="#62452f" stroke-width="4"/>
+     <path d="M288 270v89m37-89v89" stroke="#c29b72" stroke-width="2" opacity=".55"/>
+     <circle cx="325" cy="316" r="4" fill="#f7d57b"/>
+     <path d="M257 359h98l-13 12h-72z" fill="#829bb4"/>
+     <!-- porch lights -->
+     <path d="M258 226h10v17h-10zM344 226h10v17h-10z" fill="#f8d77a" stroke="#8b9fb4" stroke-width="2"/>
+     <!-- roof dormer -->
+     <path d="M276 118 330 82l55 36v49H276z" fill="#dce8f4" stroke="#809bb7" stroke-width="3"/>
+     <path d="M265 120 330 75l66 45" fill="none" stroke="#294c76" stroke-width="12" stroke-linejoin="round"/>
+     <rect x="307" y="126" width="47" height="40" rx="3" fill="#a9cce9" stroke="#fff" stroke-width="4"/>
+     <path d="M330 126v40m-23-20h47" stroke="#fff" stroke-width="3"/>
+     <!-- plants -->
+     <path d="M77 360h45l-6 25H83zM537 360h45l-6 25h-33z" fill="#8b6a4d"/>
+     <g fill="#3f9c72"><ellipse cx="93" cy="348" rx="13" ry="25"/><ellipse cx="111" cy="345" rx="13" ry="25"/><ellipse cx="563" cy="348" rx="13" ry="25"/><ellipse cx="545" cy="345" rx="13" ry="25"/></g>
+     <g fill="#67b88b"><ellipse cx="101" cy="335" rx="12" ry="20"/><ellipse cx="553" cy="335" rx="12" ry="20"/></g>
+    </svg>
+    <div class="house-caption" id="houseCaption">💡 Lights are currently OFF</div>
+   </div>
+   <div class="clap-row"><div class="clap-chip"><b>👏 1 Clap</b>Toggle the light</div><div class="clap-chip"><b>👏👏 2 Claps</b>Toggle the fan</div></div>
+  </section>
+
+  <section class="card control-card">
+   <div class="card-head"><div><h2>Appliance Controls</h2><p class="sub">Tap a switch to turn an appliance on or off.</p></div></div>
+   <div class="device">
+    <div class="device-info"><div class="device-icon">💡</div><div><div class="device-name">Smart Light</div><div class="device-desc">Living room lighting</div><div class="status-text" id="lightState">OFF</div></div></div>
+    <label class="switch" aria-label="Toggle smart light"><input id="lightSwitch" type="checkbox"><span class="track"></span></label>
+   </div>
+   <div class="device">
+    <div class="device-info"><div class="device-icon">🌀</div><div><div class="device-name">Smart Fan</div><div class="device-desc">Room ventilation</div><div class="status-text" id="fanState">OFF</div></div></div>
+    <label class="switch" aria-label="Toggle smart fan"><input id="fanSwitch" type="checkbox"><span class="track"></span></label>
+   </div>
+   <div class="fan-visual"><svg id="fanGraphic" class="fan-svg" viewBox="0 0 100 100" aria-label="Fan animation"><circle cx="50" cy="50" r="8" fill="currentColor"/><g fill="currentColor"><path d="M50 43C36 30 28 14 40 8c12-6 21 10 15 35z"/><path d="M57 50c13-14 29-22 35-10 6 12-10 21-35 15z"/><path d="M50 57c14 13 22 29 10 35-12 6-21-10-15-35z"/><path d="M43 50C30 64 14 72 8 60c-6-12 10-21 35-15z"/></g></svg></div>
+   <div class="quick-note">Your website and ESP32 share appliance status through Firebase. The fan animation spins when the fan status is ON.</div>
+   <button class="btn light" id="logoutBtn" style="margin-top:18px;align-self:flex-start">Sign out</button>
+  </section>
+ </div>
+</section>
+<footer class="footer">SmartNest · Smart Home Automation System<br>Use the switches or clap controls to operate your appliances.</footer>
+</main>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getDatabase,ref,onValue,set}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+// Paste the Firebase Web App configuration from Firebase Console > Project settings > Your apps.
+const firebaseConfig = {
+  apiKey: "AIzaSyDTTQtNa2ZQd0nhLFFN8Ue0rdXfQ5WsUoQ",
+  authDomain: "home-smar-tlight-contorl.firebaseapp.com",
+  databaseURL: "https://home-smar-tlight-contorl-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "home-smar-tlight-contorl",
+  storageBucket: "home-smar-tlight-contorl.firebasestorage.app",
+  messagingSenderId: "544418924801",
+  appId: "1:544418924801:web:aff4826862c89b62147300",
+  measurementId: "G-JF0ZPKJHR8"
+};
+const $=id=>document.getElementById(id);
+const configReady=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("PASTE_"));
+let auth,db,stopLight=null,stopFan=null,updating=false;
+function connection(online,label){$("connectionDot").classList.toggle("online",online);$("connectionText").textContent=label;}
+function showDevice(which,value){
+ const on=value===true;updating=true;
+ $(which+"Switch").checked=on;
+ $(which+"State").textContent=on?"ON":"OFF";
+ $(which+"State").classList.toggle("on",on);
+ if(which==="light"){
+  ["win1","win2","win3","win4","glow1","glow2"].forEach(id=>$(id).classList.toggle("on",on));
+  $("houseCaption").textContent=on?"✨ Lights are ON":"💡 Lights are currently OFF";
+ }else{$("fanGraphic").classList.toggle("spinning",on);}
+ updating=false;
+}
+async function setAppliance(which,value){
+ if(updating||!auth?.currentUser)return;
+ try{await set(ref(db,"appliances/"+which),value);}
+ catch(e){$("message").textContent="Could not update "+which+": "+e.message;$(which+"Switch").checked=!value;}
+}
+if(!configReady){
+ $("message").textContent="Setup required: replace the Firebase configuration placeholders in this file, then publish it again.";
+ connection(false,"Firebase setup needed");
+}else{
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ $("loginBtn").addEventListener("click",async()=>{
+  $("message").textContent="";
+  try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}
+  catch(e){$("message").textContent=e.message;}
+ });
+ $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click();});
+ $("logoutBtn").addEventListener("click",()=>signOut(auth));
+ $("lightSwitch").addEventListener("change",()=>setAppliance("light",$("lightSwitch").checked));
+ $("fanSwitch").addEventListener("change",()=>setAppliance("fan",$("fanSwitch").checked));
+ onAuthStateChanged(auth,user=>{
+  if(stopLight)stopLight();if(stopFan)stopFan();
+  $("loginPanel").hidden=!!user;$("dashboard").hidden=!user;$("logoutBtn").hidden=!user;
+  if(!user){connection(false,"Signed out");return;}
+  connection(true,"Connecting to Firebase…");
+  stopLight=onValue(ref(db,"appliances/light"),s=>{showDevice("light",s.val());connection(true,"Connected");},e=>connection(false,"Database error"));
+  stopFan=onValue(ref(db,"appliances/fan"),s=>showDevice("fan",s.val()),e=>connection(false,"Database error"));
+ });
+}
+</script>
+</body>
+</html>
